@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>限時搶購</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      padding-bottom: 120px;
+    }
+
+    /* 頂部橫幅 */
+    .banner {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    /* 商品圖片 */
+    .product-image {
+      width: 100%;
+      height: 300px;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      position: relative;
+    }
+
+    .discount-tag {
+      position: absolute;
+      top: 15px;
+      left: 0;
+      background: #ff4757;
+      color: white;
+      padding: 8px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 0 20px 20px 0;
+    }
+
+    /* 商品資訊 */
+    .product-info {
+      background: white;
+      padding: 20px;
+      margin-bottom: 10px;
+    }
+
+    .product-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .product-desc {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .price-section {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .current-price {
+      color: #ff4757;
+      font-size: 32px;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+
+    .original-price {
+      color: #999;
+      font-size: 16px;
+      text-decoration: line-through;
+    }
+
+    /* 倒計時 */
+    .countdown-section {
+      background: linear-gradient(135deg, #2d3436, #000);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .countdown-label {
+      font-size: 14px;
+    }
+
+    .countdown-timer {
+      display: flex;
+      align-items: center;
+    }
+
+    .time-block {
+      background: #ff4757;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 18px;
+      font-weight: bold;
+      min-width: 35px;
+      text-align: center;
+    }
+
+    .time-separator {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 0 5px;
+    }
+
+    /* 庫存 */
+    .stock-section {
+      background: white;
+      padding: 15px 20px;
+      margin-bottom: 10px;
+    }
+
+    .stock-bar {
+      background: #eee;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .stock-progress {
+      background: linear-gradient(90deg, #ff4757, #ff6b81);
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s;
+    }
+
+    .stock-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .stock-hot {
+      color: #ff4757;
+      font-weight: bold;
+    }
+
+    /* 表單 */
+    .order-form {
+      background: white;
+      padding: 20px;
+      margin-bottom: 10px;
+    }
+
+    .form-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid #ff4757;
+      display: inline-block;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .required {
+      color: #ff4757;
+      margin-left: 3px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: #ff4757;
+    }
+
+    /* 數量選擇 */
+    .quantity-selector {
+      display: flex;
+      align-items: center;
+    }
+
+    .qty-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: 8px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .qty-value {
+      font-size: 18px;
+      font-weight: bold;
+      min-width: 50px;
+      text-align: center;
+    }
+
+    /* 底部固定欄 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      padding: 10px 20px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .total-price {
+      flex: 1;
+    }
+
+    .total-label {
+      font-size: 12px;
+      color: #666;
+      display: block;
+    }
+
+    .total-amount {
+      font-size: 24px;
+      color: #ff4757;
+      font-weight: bold;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #ff4757, #ff6b6b);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 25px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* 彈窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .payment-modal {
+      background: white;
+      border-radius: 15px 15px 0 0;
+      width: 100%;
+      max-width: 500px;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .payment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .payment-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .payment-close {
+      width: 30px;
+      height: 30px;
+      background: #f0f0f0;
+      border-radius: 50%;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      cursor: pointer;
+    }
+
+    .payment-amount {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .payment-amount-label {
+      font-size: 14px;
+      color: #999;
+      margin-bottom: 5px;
+    }
+
+    .payment-amount-value {
+      font-size: 36px;
+      font-weight: bold;
+      color: #ff4757;
+    }
+
+    .order-summary {
+      margin: 0 20px;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 10px;
+    }
+
+    .order-summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 14px;
+    }
+
+    .order-summary-label {
+      color: #999;
+    }
+
+    .order-summary-value {
+      color: #333;
+    }
+
+    .payment-btn {
+      display: block;
+      width: calc(100% - 40px);
+      margin: 20px auto;
+      padding: 15px;
+      background: linear-gradient(135deg, #07c160, #06ad56);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .payment-note {
+      text-align: center;
+      font-size: 12px;
+      color: #999;
+      padding-bottom: 20px;
+    }
+
+    /* 成功彈窗 */
+    .success-modal {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      text-align: center;
+      margin: auto 20px;
+      max-width: 320px;
+    }
+
+    .success-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #07c160, #06ad56);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      color: white;
+      font-size: 30px;
+    }
+
+    .success-title {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .success-text {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .success-btn {
+      background: linear-gradient(135deg, #ff4757, #ff6b6b);
+      color: white;
+      border: none;
+      padding: 12px 40px;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部橫幅 -->
+  <div class="banner">🔥 限時特惠 · 售完即止 🔥</div>
+
+  <!-- 商品圖片 -->
+  <div class="product-image">
+    <span>商品圖片</span>
+    <div class="discount-tag">限時 5 折</div>
+  </div>
+
+  <!-- 商品資訊 -->
+  <div class="product-info">
+    <div class="product-title">【限量搶購】高品質測試商品 買到賺到</div>
+    <div class="product-desc">這是商品描述，可以寫上商品的特點、規格、優勢等資訊。支援多行顯示。</div>
+    <div class="price-section">
+      <span class="current-price">¥99</span>
+      <span class="original-price">¥199</span>
+    </div>
+  </div>
+
+  <!-- 倒計時 -->
+  <div class="countdown-section">
+    <span class="countdown-label">⏰ 距離結束還剩</span>
+    <div class="countdown-timer">
+      <span class="time-block" id="hours">02</span>
+      <span class="time-separator">:</span>
+      <span class="time-block" id="minutes">00</span>
+      <span class="time-separator">:</span>
+      <span class="time-block" id="seconds">00</span>
+    </div>
+  </div>
+
+  <!-- 庫存 -->
+  <div class="stock-section">
+    <div class="stock-bar">
+      <div class="stock-progress" id="stockProgress" style="width: 75%;"></div>
+    </div>
+    <div class="stock-text">
+      <span class="stock-hot">🔥 已搶購 75%</span>
+      <span>僅剩 25 件</span>
+    </div>
+  </div>
+
+  <!-- 表單 -->
+  <div class="order-form">
+    <div class="form-title">填寫收貨資訊</div>
+    
+    <div class="form-group">
+      <label class="form-label">姓名<span class="required">*</span></label>
+      <input class="form-input" type="text" id="name" placeholder="請輸入收貨人姓名">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">電話<span class="required">*</span></label>
+      <input class="form-input" type="tel" id="phone" maxlength="11" placeholder="請輸入11位手機號碼">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">地址<span class="required">*</span></label>
+      <input class="form-input" type="text" id="address" placeholder="請輸入詳細收貨地址">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">購買數量</label>
+      <div class="quantity-selector">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <span class="qty-value" id="quantity">1</span>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">備註（選填）</label>
+      <input class="form-input" type="text" id="remark" placeholder="如有特殊需求請備註">
+    </div>
+  </div>
+
+  <!-- 底部固定欄 -->
+  <div class="bottom-bar">
+    <div class="total-price">
+      <span class="total-label">合計</span>
+      <span class="total-amount" id="totalPrice">¥99</span>
+    </div>
+    <button class="submit-btn" onclick="showPayment()">立即搶購</button>
+  </div>
+
+  <!-- 支付彈窗 -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="payment-modal">
+      <div class="payment-header">
+        <span class="payment-title">微信支付</span>
+        <div class="payment-close" onclick="hidePayment()">×</div>
+      </div>
+      <div class="payment-amount">
+        <div class="payment-amount-label">支付金額</div>
+        <div class="payment-amount-value" id="payAmount">¥99</div>
+      </div>
+      <div class="order-summary">
+        <div class="order-summary-item">
+          <span class="order-summary-label">收貨人</span>
+          <span class="order-summary-value" id="summaryName">-</span>
+        </div>
+        <div class="order-summary-item">
+          <span class="order-summary-label">電話</span>
+          <span class="order-summary-value" id="summaryPhone">-</span>
+        </div>
+        <div class="order-summary-item">
+          <span class="order-summary-label">數量</span>
+          <span class="order-summary-value" id="summaryQty">1 件</span>
+        </div>
+      </div>
+      <button class="payment-btn" onclick="goWechatPay()">立即支付 ¥<span id="payBtnAmount">99</span></button>
+      <div class="payment-note">點擊後將跳轉到微信支付</div>
+    </div>
+  </div>
+
+  <!-- 成功彈窗 -->
+  <div class="modal-overlay" id="successModal">
+    <div class="success-modal">
+      <div class="success-icon">✓</div>
+      <div class="success-title">訂單已提交！</div>
+      <div class="success-text">請等待賣家確認收款後安排發貨</div>
+      <button class="success-btn" onclick="hideSuccess()">確定</button>
+    </div>
+  </div>
+
+  <script>
+    // 配置
+    const CONFIG = {
+      unitPrice: 99,
+      payLink: 'wxp://f2f0D-hUJ6CFuWIfXFNFjYyFvzXLk98jpe0QvBQW5MZkpNM',
+      sendKey: 'SCT310593TSulkI22JevGHdEue2oBTb8dX'
+    };
+
+    let quantity = 1;
+    let totalPrice = CONFIG.unitPrice;
+
+    // 倒計時
+    let totalSeconds = 2 * 60 * 60;
+    setInterval(() => {
+      if (totalSeconds <= 0) return;
+      totalSeconds--;
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      document.getElementById('hours').textContent = h.toString().padStart(2, '0');
+      document.getElementById('minutes').textContent = m.toString().padStart(2, '0');
+      document.getElementById('seconds').textContent = s.toString().padStart(2, '0');
+    }, 1000);
+
+    // 數量變更
+    function changeQty(delta) {
+      quantity = Math.max(1, Math.min(25, quantity + delta));
+      document.getElementById('quantity').textContent = quantity;
+      totalPrice = CONFIG.unitPrice * quantity;
+      document.getElementById('totalPrice').textContent = '¥' + totalPrice;
+    }
+
+    // 表單驗證
+    function validateForm() {
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const address = document.getElementById('address').value.trim();
+
+      if (!name) {
+        alert('請輸入姓名');
+        return false;
+      }
+      if (!phone) {
+        alert('請輸入電話');
+        return false;
+      }
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        alert('請輸入正確的手機號碼');
+        return false;
+      }
+      if (!address) {
+        alert('請輸入地址');
+        return false;
+      }
+      return true;
+    }
+
+    // 顯示支付彈窗
+    function showPayment() {
+      if (!validateForm()) return;
+
+      document.getElementById('summaryName').textContent = document.getElementById('name').value;
+      document.getElementById('summaryPhone').textContent = document.getElementById('phone').value;
+      document.getElementById('summaryQty').textContent = quantity + ' 件';
+      document.getElementById('payAmount').textContent = '¥' + totalPrice;
+      document.getElementById('payBtnAmount').textContent = totalPrice;
+      
+      document.getElementById('paymentModal').classList.add('show');
+    }
+
+    // 隱藏支付彈窗
+    function hidePayment() {
+      document.getElementById('paymentModal').classList.remove('show');
+    }
+
+    // 發送訂單通知
+    function sendOrderNotification() {
+      const orderInfo = {
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        address: document.getElementById('address').value,
+        quantity: quantity,
+        totalPrice: totalPrice,
+        remark: document.getElementById('remark').value || '無',
+        orderTime: new Date().toLocaleString('zh-CN')
+      };
+
+      const title = encodeURIComponent(`新訂單 - ¥${orderInfo.totalPrice}`);
+      const content = encodeURIComponent(`
+**訂單資訊**
+
+- 姓名：${orderInfo.name}
+- 電話：${orderInfo.phone}
+- 地址：${orderInfo.address}
+- 數量：${orderInfo.quantity}
+- 金額：¥${orderInfo.totalPrice}
+- 備註：${orderInfo.remark}
+- 下單時間：${orderInfo.orderTime}
+      `);
+
+      fetch(`https://sctapi.ftqq.com/${CONFIG.sendKey}.send?title=${title}&desp=${content}`, {
+        method: 'POST',
+        mode: 'no-cors'
+      });
+    }
+
+    // 微信支付跳轉
+    function goWechatPay() {
+      // 發送訂單通知
+      sendOrderNotification();
+      
+      // 跳轉到微信支付
+      window.location.href = CONFIG.payLink;
+    }
+
+    // 顯示成功
+    function showSuccess() {
+      document.getElementById('paymentModal').classList.remove('show');
+      document.getElementById('successModal').classList.add('show');
+    }
+
+    // 隱藏成功
+    function hideSuccess() {
+      document.getElementById('successModal').classList.remove('show');
+      // 重置表單
+      document.getElementById('name').value = '';
+      document.getElementById('phone').value = '';
+      document.getElementById('address').value = '';
+      document.getElementById('remark').value = '';
+      quantity = 1;
+      document.getElementById('quantity').textContent = '1';
+      totalPrice = CONFIG.unitPrice;
+      document.getElementById('totalPrice').textContent = '¥' + totalPrice;
+    }
+
+    // 點擊遮罩關閉
+    document.getElementById('paymentModal').addEventListener('click', function(e) {
+      if (e.target === this) hidePayment();
+    });
+  </script>
+</body>
+</html>
